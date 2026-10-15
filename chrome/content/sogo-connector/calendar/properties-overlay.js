@@ -50,8 +50,10 @@ let originalSOGoValues = {};
 
 function onLoadOverlay() {
   dump("properties-overlay.js: onLoadOverlay()\n");
-  window.SCOriginalOnLoad();
 
+  // Thunderbird's own onLoad() already ran on DOMContentLoaded, before
+  // WindowListener injected us. Calling it again throws since TB 153
+  // (it expects an event) and would abort our setup.
   if (window.arguments && window.arguments[0]) {
     let calendar =  window.arguments[0].calendar;
     if (calendar) {
@@ -241,7 +243,5 @@ function onLoad(activatedWhileWindowOpen) {
     onOverlayAccept(event);
   });
 
-  window.SCOriginalOnLoad = window.onLoad;
-  window.onLoad = onLoadOverlay;
   onLoadOverlay();
 }
