@@ -160,12 +160,14 @@ let userReportTarget = {
 
 let collectionReportTarget = {
  onDAVQueryComplete: function(status, result, headers, data) {
-        let parser = new DOMParser();
-        let xmlResult = result;
-        data.treeView.parseFolders(data.user, xmlResult);
-        let tree = document.getElementById("subscriptionTree");
-        tree.view = data.treeView;
-        tree.treeView = data.treeView;
+        // Re-assigning the same view doesn't make the tree pick up the new
+        // row count, so wrap the update in a batch like toggleOpenState().
+        let treeView = data.treeView;
+        if (treeView.tree)
+            treeView.tree.beginUpdateBatch();
+        treeView.parseFolders(data.user, result);
+        if (treeView.tree)
+            treeView.tree.endUpdateBatch();
     }
 };
 
@@ -423,6 +425,7 @@ SubscriptionTreeView.prototype = {
                 }
                 else if (userData.hasNoFolders) {
                     rows[i] = "null";
+                    i++;
                 }
                 else {
                     rows[i] = "chrome://global/skin/throbber/Throbber-small.gif";
